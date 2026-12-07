@@ -40,6 +40,13 @@ def paragraph(pdf, text, x, top, width, font="Helvetica", size=10.5, leading=14.
     return top - height
 
 
+def linked_logo(pdf, link, x, y, width, height):
+    path = ROOT / link.find("img").get("src")
+    pdf.drawImage(ImageReader(str(path)), x, y, width, height,
+                  mask="auto", preserveAspectRatio=True, anchor="c")
+    pdf.linkURL(link.get("href"), (x, y, x + width, y + height))
+
+
 def make_pdf(target, call, home):
     rl_config.useA85 = False
     pdf = canvas.Canvas(str(target), pagesize=letter)
@@ -53,10 +60,10 @@ def make_pdf(target, call, home):
     pdf.setFont("Helvetica-Bold", 16)
     pdf.drawString(left, 742, "NGResNet 2027")
     pdf.setFont("Helvetica", 10)
-    host = call.xpath('//a[@class="host-link"]')[0].get("href")
+    host = call.xpath('//a[@class="host-link"]')[0]
     host_name = "IEEE/IFIP Network Operations and Management Symposium (NOMS 2027)"
     pdf.drawRightString(right, 744, host_name)
-    pdf.linkURL(host, (right - pdf.stringWidth(host_name, "Helvetica", 10), 740, right, 755))
+    pdf.linkURL(host.get("href"), (right - pdf.stringWidth(host_name, "Helvetica", 10), 740, right, 755))
     pdf.setStrokeColor(RULE)
     pdf.line(left, 723, right, 723)
 
@@ -64,7 +71,7 @@ def make_pdf(target, call, home):
         logo.thumbnail((500, 500), Image.Resampling.LANCZOS)
         pdf.drawImage(ImageReader(logo), right - 98, 606, 98, 98, mask="auto")
     top = paragraph(pdf, content(call.find(".//h1")), left, 704, width - 114, "Times-Roman", 36, 40)
-    title = content(home.xpath('//*[@class="hero-subtitle"]')[0])
+    title = content(home.get_element_by_id("workshop-name"))
     top = paragraph(pdf, title, left, top - 7, width * .75, "Helvetica-Bold", 15.5, 18.8)
     meeting = "  |  ".join(content(e) for e in home.xpath('//*[@class="meta-item"]'))
     top = paragraph(pdf, meeting, left, top - 9, width, "Helvetica", 10.5, 14, GREEN)
@@ -101,9 +108,19 @@ def make_pdf(target, call, home):
     for item in call.xpath('//*[@id="submission"]/p[not(@class="no-print")]'):
         top = paragraph(pdf, content(item), left, top - 4, width)
 
-    if top < 68:
+    if top < 104:
         raise ValueError("The call exceeds the space available on a single page.")
-    pdf.line(left, 55, right, 55)
+    pdf.setFillColor(colors.HexColor("#082e2a"))
+    pdf.rect(left, 59, width, 33, fill=1, stroke=0)
+    linked_logo(pdf, host, left + 10, 63, 29, 25)
+    pdf.setFillColor(colors.white)
+    pdf.setFont("Helvetica-Bold", 10)
+    pdf.drawString(left + 47, 72, content(host.find(".//strong")))
+    logos = call.xpath('//div[@class="conference-logos"]/a')
+    x = right - 60 * len(logos)
+    for link in logos:
+        linked_logo(pdf, link, x, 67, 47, 17)
+        x += 60
     inquiry = call.xpath('//a[starts-with(@href,"mailto:")]')[0]
     email = content(inquiry)
     pdf.setFont("Helvetica", 10)
