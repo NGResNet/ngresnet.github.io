@@ -18,7 +18,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-padding-top: 1.5rem; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 var(--sans); }
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 var(--sans); }
+main { flex: 1 0 auto; }
 h1, h2, h3, p, figure, dl, dd { margin: 0; }
 h1, h2, h3 { line-height: 1.12; }
 h1, h2, h3, p, li, dd { overflow-wrap: break-word; }
@@ -36,9 +37,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 
 /* Shared navigation */
 .site-header { position: relative; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); }
-.masthead { min-height: 4.85rem; display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
-.brand { display: inline-flex; align-items: center; flex-shrink: 0; gap: .58rem; color: var(--ink); text-decoration: none; }
-.brand img { width: 2.3rem; height: 2.3rem; }
+.masthead { min-height: 5.65rem; display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+.brand { display: inline-flex; align-items: center; flex-shrink: 0; gap: .75rem; color: var(--ink); text-decoration: none; }
+.brand img { width: 4.5rem; height: 4.5rem; }
 .brand span { font-size: 1.53rem; line-height: 1; font-weight: 700; letter-spacing: -.065em; }
 .site-nav, .nav-links { display: flex; align-items: center; }
 .site-nav { gap: clamp(1.2rem, 3vw, 3rem); }
@@ -105,7 +106,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .button-ghost:hover { background: #224d42; border-color: #dae8dc; }
 .button-outline { border: 1px solid #a6baac; background: transparent; color: var(--green); }
 .button-outline:hover { background: var(--wash); border-color: var(--green); }
-.hero a:focus-visible, .clinic-panel a:focus-visible { outline-color: var(--lime); }
+.hero a:focus-visible { outline-color: var(--lime); }
 .art-credit {
   position: absolute; right: var(--gutter); bottom: 1rem; margin: 0;
   color: #edf3e7; text-shadow: 0 1px 4px #031b17; font-size: .8rem; letter-spacing: .015em;
@@ -117,20 +118,17 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   gap: clamp(2.5rem, 7vw, 7.6rem); align-items: start; padding-block: clamp(3.25rem, 5.5vw, 5.6rem);
 }
 .section-title, .inner-title, .history-city { font-family: var(--serif); font-weight: 400; letter-spacing: -.048em; }
-.section-title { margin: .75rem 0 1.1rem; font-size: clamp(2rem, 3.5vw, 3.45rem); line-height: 1.09; }
+.section-title { margin: 0 0 1.1rem; font-size: clamp(2rem, 3.5vw, 3.45rem); line-height: 1.09; }
 .intro p.body-copy { max-width: 40.5rem; }
 .body-copy, .prose p { color: var(--muted); font-size: 1.06rem; line-height: 1.67; }
 .intro p.body-copy + p.body-copy, .prose p + p { margin-top: .8rem; }
 .text-link { font-weight: 600; }
 .intro .text-link { display: inline-block; margin-top: 1.2rem; }
 .dates-panel { background: var(--wash); border: 1px solid #d9e2d8; border-top: 3px solid var(--green); padding: 1.35rem clamp(1.2rem, 2.3vw, 2rem) 1.2rem; border-radius: 0 0 5px 5px; }
-.date-heading { display: flex; flex-wrap: wrap; gap: .65rem 1rem; align-items: center; justify-content: space-between; margin-bottom: .85rem; }
-.date-heading h2 { font-size: 1.45rem; font-weight: 600; letter-spacing: -.045em; }
-.status { padding: .12rem .48rem; border: 1px solid #a5b89e; border-radius: 3px; color: #38533d; font: 500 .77rem/1.45 var(--mono); }
+.dates-panel h2 { margin-bottom: .85rem; font-size: 1.45rem; font-weight: 600; letter-spacing: -.045em; }
 .date-list > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .74rem 0; border-top: 1px solid #ccd7cb; }
-.date-list dt { font-size: .96rem; }
-.date-list dd { font: 550 .93rem/1.4 var(--sans); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.date-note { border-top: 1px solid #ccd7cb; padding-top: .75rem; font-size: .89rem; line-height: 1.48; color: var(--muted); }
+.date-list dt { font-size: .96rem; line-height: 1.4; }
+.date-list dd { font: 600 .93rem/1.4 var(--sans); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .series-strip { border-top: 1px solid var(--line); }
 .series-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-block: 1.8rem; }
 .series-row p { font-size: 1.05rem; color: var(--muted); }
@@ -146,7 +144,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .chapter + .chapter { margin-top: 2.6rem; padding-top: 2.25rem; border-top: 1px solid var(--line); }
 .chapter h2 { margin-bottom: 1rem; font: 400 clamp(1.8rem, 3vw, 2.65rem)/1.15 var(--serif); letter-spacing: -.04em; }
 .chapter h3 { font-size: 1.12rem; line-height: 1.35; letter-spacing: -.025em; }
-.topic-list, .program-list { margin: 1.35rem 0 0; padding: 0; list-style: none; }
+.topic-list { margin: 1.35rem 0 0; padding: 0; list-style: none; }
 .topic-list li { padding: .66rem 0 .66rem 1.26rem; position: relative; border-top: 1px solid var(--line); }
 .topic-list li::before { content: ""; width: .42rem; height: .42rem; position: absolute; top: 1.28rem; left: .02rem; background: #407663; }
 .side-stack > * + * { margin-top: 1.8rem; }
@@ -156,12 +154,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .side-block .button { margin-top: 1rem; }
 .side-block p + p, .side-block p + .text-link { margin-top: .8rem; }
 .side-block .text-link { display: inline-block; }
-.program-list li { padding: 1rem 0; border-top: 1px solid var(--line); }
-.program-list h3 + p { margin-top: .35rem; }
-.clinic-panel { background: var(--forest); color: #f3f8ed; padding: clamp(1.4rem, 3vw, 2.3rem); border-radius: 4px; }
-.clinic-panel .eyebrow { color: var(--lime); }
-.clinic-panel h2 { font: 400 clamp(1.75rem, 2.7vw, 2.4rem)/1.15 var(--serif); letter-spacing: -.03em; margin: .7rem 0 .9rem; }
-.clinic-panel p:last-child { color: #e1ebdf; line-height: 1.65; }
 .people { margin: .25rem 0 0; padding: 0; list-style: none; }
 .people li { padding: .87rem 0; display: grid; grid-template-columns: minmax(8rem, .72fr) minmax(10rem, 1fr); gap: 1rem; border-top: 1px solid var(--line); align-items: baseline; }
 .people .name { color: var(--ink); font-weight: 600; }
@@ -191,8 +183,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   .interior-grid, .overview-grid { gap: 2.75rem; }
 }
 @media (max-width: 54rem) {
-  .masthead { min-height: 4.15rem; flex-wrap: wrap; gap: 0; }
-  .brand img { width: 2rem; height: 2rem; }
+  .masthead { min-height: 4.6rem; flex-wrap: wrap; gap: 0; }
+  .brand img { width: 3.5rem; height: 3.5rem; }
   .brand span { font-size: 1.43rem; }
   .site-nav { width: 100%; padding-block: .25rem 1rem; }
   .nav-links { flex-wrap: wrap; gap: .2rem 1rem; }
@@ -253,25 +245,23 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 @media print {
   @page { margin: 17mm; }
-  body { background: white; color: black; font-size: 11pt; }
+  body { display: block; min-height: 0; background: white; color: black; font-size: 11pt; }
   .site-header, .site-footer, .skip-link, .no-print, .series-strip, .hero-actions, .art-credit { display: none !important; }
   .wrap { width: 100%; max-width: none; }
-  .inner-head, .hero, .dates-panel, .clinic-panel { background: white; color: black; border-color: #666; }
+  .inner-head, .hero, .dates-panel { background: white; color: black; border-color: #666; }
   .cover-art, .hero::before { display: none; }
-  .hero-title i, .hero .eyebrow, .hero-meta, .clinic-panel .eyebrow, .clinic-panel p:last-child { color: black; }
+  .hero-title i, .hero .eyebrow, .hero-meta { color: black; }
   .inner-head .wrap, .hero-body, .interior-grid, .overview-grid, .history { padding-block: .6rem; }
   .interior-grid, .overview-grid { display: block; }
   .side-stack { margin-top: 1rem; }
   .inner-title, .hero-title { font-size: 29pt; margin-block: .3rem; }
   .inner-lead, .body-copy, .prose p, .date-list dt, .date-list dd { font-size: 11pt; line-height: 1.35; }
   .chapter + .chapter { margin-top: .9rem; padding-top: .65rem; }
-  .chapter h2, .date-heading h2 { font-size: 16pt; margin-bottom: .4rem; }
+  .chapter h2, .dates-panel h2 { font-size: 16pt; margin-bottom: .4rem; }
   .topic-list { margin-top: .3rem; }
   .topic-list li { padding: .18rem 0 .18rem .9rem; line-height: 1.28; }
   .topic-list li::before { top: .55rem; width: .3rem; height: .3rem; }
   .dates-panel { break-inside: avoid; padding: .55rem .8rem; }
-  .date-heading { margin-bottom: .3rem; }
   .date-list > div { padding: .2rem 0; }
-  .date-note { padding-top: .3rem; }
   h2, h3 { break-after: avoid; }
 }
