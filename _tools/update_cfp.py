@@ -6,7 +6,7 @@ Requires lxml, Pillow, and ReportLab. Updates the one-page PDF and homepage date
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import escape, quoteattr
 
 from lxml import html
 from PIL import Image
@@ -32,9 +32,20 @@ def content(element):
     return " ".join(element.text_content().split())
 
 
+def inline_markup(element):
+    parts = [escape(element.text or "")]
+    for child in element:
+        label = escape(content(child))
+        if child.tag == "a":
+            href = quoteattr(child.attrib["href"])
+            label = f'<link href={href} color="#145c4d"><u>{label}</u></link>'
+        parts.extend((label, escape(child.tail or "")))
+    return "".join(parts)
+
+
 def paragraph(pdf, text, x, top, width, font="Helvetica", size=10.5, leading=14.5, color=INK):
     style = ParagraphStyle("text", fontName=font, fontSize=size, leading=leading, textColor=color)
-    block = Paragraph(escape(text), style)
+    block = Paragraph(escape(text) if isinstance(text, str) else inline_markup(text), style)
     _, height = block.wrap(width, 1000)
     block.drawOn(pdf, x, top - height)
     return top - height
@@ -81,11 +92,11 @@ def make_pdf(target, call, home):
     top = paragraph(pdf, content(call.xpath('//*[@class="inner-lead"]')[0]), left, top - 24, width)
     for item in call.xpath('//*[@id="scope"]/p'):
         top = paragraph(pdf, content(item), left, top - 5, width)
-    column_top = top - 20
+    column_top = top - 17
     left_width = 318
     top = paragraph(pdf, "Topics of interest", left, column_top, left_width, "Times-Roman", 20, 23)
     for item in call.xpath('//*[@id="topics"]//li'):
-        top -= 6
+        top -= 5
         pdf.setFillColor(GREEN)
         pdf.rect(left + 1, top - 8, 3.5, 3.5, fill=1, stroke=0)
         top = paragraph(pdf, content(item), left + 12, top, left_width - 12, size=10.5, leading=14)
@@ -101,12 +112,12 @@ def make_pdf(target, call, home):
         side_top = paragraph(pdf, content(row.find("dt")), side, side_top - 5, side_width, size=10, leading=13)
         side_top = paragraph(pdf, content(row.find("dd")), side, side_top - 1, side_width, "Helvetica-Bold", 12, 15, GREEN)
 
-    top = min(top, side_top) - 17
+    top = min(top, side_top) - 15
     pdf.setStrokeColor(RULE)
     pdf.line(left, top, right, top)
     top = paragraph(pdf, "Submission and review", left, top - 9, width, "Times-Roman", 20, 23)
     for item in call.xpath('//*[@id="submission"]/p[not(@class="no-print")]'):
-        top = paragraph(pdf, content(item), left, top - 4, width)
+        top = paragraph(pdf, item, left, top - 4, width)
 
     if top < 104:
         raise ValueError("The call exceeds the space available on a single page.")
