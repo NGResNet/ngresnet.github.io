@@ -81,7 +81,7 @@ def make_pdf(target, call, home):
     with Image.open(ROOT / "assets/ngresnet-2027-logo.png") as logo:
         logo.thumbnail((500, 500), Image.Resampling.LANCZOS)
         pdf.drawImage(ImageReader(logo), right - 98, 606, 98, 98, mask="auto")
-    top = paragraph(pdf, content(call.find(".//h1")), left, 704, width - 114, "Times-Roman", 36, 40)
+    top = paragraph(pdf, content(call.find(".//h1")), left, 710, width - 114, "Times-Roman", 36, 40)
     title = content(home.get_element_by_id("workshop-name"))
     top = paragraph(pdf, title, left, top - 7, width * .75, "Helvetica-Bold", 15.5, 18.8)
     meeting = "  |  ".join(content(e) for e in home.xpath('//*[@class="meta-item"]'))
@@ -89,37 +89,42 @@ def make_pdf(target, call, home):
     pdf.setStrokeColor(GREEN)
     pdf.line(left, top - 12, right, top - 12)
 
-    top = paragraph(pdf, content(call.xpath('//*[@class="inner-lead"]')[0]), left, top - 24, width)
+    top = paragraph(pdf, content(call.xpath('//*[@class="inner-lead"]')[0]), left, top - 19, width, leading=14)
     for item in call.xpath('//*[@id="scope"]/p'):
-        top = paragraph(pdf, content(item), left, top - 5, width)
-    column_top = top - 17
-    left_width = 318
-    top = paragraph(pdf, "Topics of interest", left, column_top, left_width, "Times-Roman", 20, 23)
-    for item in call.xpath('//*[@id="topics"]//li'):
-        top -= 5
+        top = paragraph(pdf, content(item), left, top - 5, width, leading=14)
+
+    topics = call.get_element_by_id("topics")
+    top = paragraph(pdf, content(topics.find("h2")), left, top - 12, width, "Times-Roman", 20, 23)
+    for item in topics.xpath(".//li"):
+        top -= 3
         pdf.setFillColor(GREEN)
         pdf.rect(left + 1, top - 8, 3.5, 3.5, fill=1, stroke=0)
-        top = paragraph(pdf, content(item), left + 12, top, left_width - 12, size=10.5, leading=14)
+        top = paragraph(pdf, content(item), left + 12, top, width - 12, leading=14)
 
-    side = left + left_width + 20
+    pdf.setStrokeColor(RULE)
+    pdf.line(left, top - 10, right, top - 10)
+    column_top = top - 18
+    submission_width = 276
+    submission = call.get_element_by_id("submission")
+    top = paragraph(pdf, content(submission.find("h2")), left, column_top, submission_width, "Times-Roman", 20, 23)
+    for item in submission.xpath('p[not(@class="no-print")]'):
+        top = paragraph(pdf, item, left, top - 4, submission_width, leading=14)
+
+    side = left + submission_width + 20
     side_width = right - side
+    value_x = side + side_width * .54
     dates = call.get_element_by_id("important-dates")
     side_top = paragraph(pdf, content(dates.find(".//h2")), side, column_top, side_width, "Times-Roman", 20, 23)
     for row in dates.xpath(".//dl/div"):
-        side_top -= 10
+        side_top -= 4
         pdf.setStrokeColor(RULE)
         pdf.line(side, side_top, right, side_top)
-        side_top = paragraph(pdf, content(row.find("dt")), side, side_top - 5, side_width, size=10, leading=13)
-        side_top = paragraph(pdf, content(row.find("dd")), side, side_top - 1, side_width, "Helvetica-Bold", 12, 15, GREEN)
+        row_top = side_top - 4
+        label_bottom = paragraph(pdf, content(row.find("dt")), side, row_top, value_x - side - 5, size=9.6, leading=13)
+        date_bottom = paragraph(pdf, content(row.find("dd")), value_x, row_top, right - value_x, "Helvetica-Bold", 10.4, 13, GREEN)
+        side_top = min(label_bottom, date_bottom)
 
-    top = min(top, side_top) - 15
-    pdf.setStrokeColor(RULE)
-    pdf.line(left, top, right, top)
-    top = paragraph(pdf, "Submission and review", left, top - 9, width, "Times-Roman", 20, 23)
-    for item in call.xpath('//*[@id="submission"]/p[not(@class="no-print")]'):
-        top = paragraph(pdf, item, left, top - 4, width)
-
-    if top < 104:
+    if min(top, side_top) < 104:
         raise ValueError("The call exceeds the space available on a single page.")
     pdf.setFillColor(colors.HexColor("#082e2a"))
     pdf.rect(left, 59, width, 33, fill=1, stroke=0)
