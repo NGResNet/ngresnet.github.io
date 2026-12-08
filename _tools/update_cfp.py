@@ -96,7 +96,7 @@ def make_pdf(target, call, home):
     topics = call.get_element_by_id("topics")
     top = paragraph(pdf, content(topics.find("h2")), left, top - 12, width, "Times-Roman", 20, 23)
     for item in topics.xpath(".//li"):
-        top -= 3
+        top -= 2
         pdf.setFillColor(GREEN)
         pdf.rect(left + 1, top - 8, 3.5, 3.5, fill=1, stroke=0)
         top = paragraph(pdf, content(item), left + 12, top, width - 12, leading=14)
@@ -126,26 +126,32 @@ def make_pdf(target, call, home):
 
     if min(top, side_top) < 104:
         raise ValueError("The call exceeds the space available on a single page.")
+    organizers = call.get_element_by_id("organizers")
+    pdf.setFont("Helvetica-Bold", 11)
+    pdf.setFillColor(INK)
+    pdf.drawString(left, 99, content(organizers.getprevious()))
+    for i, chair in enumerate(organizers):
+        x = left + (i % 2) * 275
+        y = 84 - (i // 2) * 26
+        pdf.setFont("Helvetica-Bold", 9.5)
+        pdf.drawString(x, y + 3, content(chair.find("strong")))
+        pdf.setFont("Helvetica", 9)
+        pdf.drawString(x, y - 7, content(chair.find("span")))
+    pdf.setFont("Helvetica", 9)
+    site_label = WORKSHOP_URL.removeprefix("https://").rstrip("/")
+    pdf.drawRightString(right, 99, site_label)
+    pdf.linkURL(WORKSHOP_URL, (right - pdf.stringWidth(site_label, "Helvetica", 9), 97, right, 109))
     pdf.setFillColor(colors.HexColor("#082e2a"))
-    pdf.rect(left, 59, width, 33, fill=1, stroke=0)
-    linked_logo(pdf, host, left + 10, 63, 29, 25)
+    pdf.rect(left, 16, width, 28, fill=1, stroke=0)
+    linked_logo(pdf, host, left + 10, 18, 29, 24)
     pdf.setFillColor(colors.white)
     pdf.setFont("Helvetica-Bold", 10)
-    pdf.drawString(left + 47, 72, content(host.find(".//strong")))
+    pdf.drawString(left + 47, 29, content(host.find(".//strong")))
     logos = call.xpath('//div[@class="conference-logos"]/a')
     x = right - 60 * len(logos)
     for link in logos:
-        linked_logo(pdf, link, x, 67, 47, 17)
+        linked_logo(pdf, link, x, 24, 47, 17)
         x += 60
-    inquiry = call.xpath('//a[starts-with(@href,"mailto:")]')[0]
-    email = content(inquiry)
-    pdf.setFont("Helvetica", 10)
-    pdf.setFillColor(INK)
-    pdf.drawString(left, 38, f"Author inquiries   {email}")
-    pdf.linkURL(inquiry.get("href"), (left, 33, left + 190, 50), relative=0)
-    site_label = WORKSHOP_URL.removeprefix("https://").rstrip("/")
-    pdf.drawRightString(right, 38, site_label)
-    pdf.linkURL(WORKSHOP_URL, (right - pdf.stringWidth(site_label, "Helvetica", 10), 33, right, 50))
     pdf.showPage()
     pdf.save()
 
